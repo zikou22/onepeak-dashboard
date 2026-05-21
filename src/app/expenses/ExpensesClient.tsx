@@ -405,7 +405,7 @@ export function ExpensesClient({ initialData }: { initialData: Expense[] }) {
         open={modalOpen}
         onClose={() => { setModalOpen(false); setEditing(null) }}
         initial={editing
-          ? { description: editing.description, paid_by: editing.paid_by, amount: editing.amount, share_abdel: editing.share_abdel, share_zakaria: editing.share_zakaria, category: editing.category, date: editing.date }
+          ? { description: editing.description, paid_by: editing.paid_by, amount: editing.amount, share_abdel: editing.share_abdel, share_zakaria: editing.share_zakaria, category: editing.category, date: editing.date, paid: editing.paid }
           : EMPTY}
         onSave={handleSave}
       />
