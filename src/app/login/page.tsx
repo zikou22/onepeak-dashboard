@@ -9,18 +9,34 @@ export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
+    setErrorMsg('')
     const supabase = createClient()
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) {
-      toast.error(error.message)
+
+    const timeout = new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error('Request timed out — check your connection')), 12000)
+    )
+
+    try {
+      const { error } = await Promise.race([
+        supabase.auth.signInWithPassword({ email, password }),
+        timeout,
+      ]) as Awaited<ReturnType<typeof supabase.auth.signInWithPassword>>
+
+      if (error) {
+        setErrorMsg(error.message)
+        setLoading(false)
+        return
+      }
+      window.location.href = '/dashboard'
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : 'Something went wrong')
       setLoading(false)
-      return
     }
-    window.location.href = '/dashboard'
   }
 
   return (
@@ -181,6 +197,12 @@ export default function LoginPage() {
                 />
               </div>
             </div>
+
+            {errorMsg && (
+              <div style={{ padding: '10px 14px', borderRadius: 8, background: 'rgba(255,71,87,0.08)', border: '1px solid rgba(255,71,87,0.25)', color: '#FF4757', fontSize: 13 }}>
+                {errorMsg}
+              </div>
+            )}
 
             <button
               type="submit"
